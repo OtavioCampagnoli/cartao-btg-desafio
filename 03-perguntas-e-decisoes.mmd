@@ -1,0 +1,51 @@
+flowchart TD
+    INICIO["Perguntas para fechar a arquitetura"]
+
+    subgraph VOLUME["Volume e disponibilidade"]
+        Q1["Quantas propostas por dia?"]
+        Q2["Quantas requisições por minuto?<br/>Há picos?"]
+        Q3["O serviço roda 24/7?<br/>Qual disponibilidade esperada?"]
+        Q4["Qual tempo de resposta esperado?"]
+    end
+
+    subgraph SERVICOS["Integrações e processamento"]
+        Q5["A elegibilidade consulta<br/>outros sistemas?"]
+        DECISAO{"A resposta pode ser síncrona?"}
+        SINC["Responder na mesma chamada"]
+        ASYNC["Gerar protocolo e processar<br/>em segundo plano"]
+    end
+
+    subgraph FALHAS["Falhas e regras"]
+        Q6["E se o cartão for criado,<br/>mas um benefício falhar?"]
+        Q7["A nova tentativa é automática<br/>ou precisa de análise?"]
+        Q8["Benefício inválido cancela<br/>toda a proposta?"]
+        Q9["Como evitar cartão duplicado<br/>em uma nova tentativa?"]
+    end
+
+    subgraph DADOS["Dados e comunicação"]
+        Q10["Quais dados pessoais são necessários?"]
+        Q11["Como o cliente recebe atualizações?"]
+        Q12["O que guardar no histórico<br/>sem expor dados sensíveis?"]
+    end
+
+    INICIO --> Q1
+    INICIO --> Q5
+    INICIO --> Q6
+    INICIO --> Q10
+    Q1 --> Q2 --> Q3 --> Q4 --> DECISAO
+    Q5 --> DECISAO
+    DECISAO -- Sim --> SINC
+    DECISAO -- Não --> ASYNC
+    Q6 --> Q7 --> Q9
+    Q8 --> Q6
+    Q10 --> Q12 --> Q11
+
+    classDef pergunta fill:#e7f0ff,stroke:#2878a5,color:#111;
+    classDef decisao fill:#fff2b3,stroke:#aa8b00,color:#111;
+    classDef caminho fill:#ddf3df,stroke:#39834a,color:#111;
+    classDef inicio fill:#eeeeee,stroke:#666,color:#111;
+
+    class Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12 pergunta;
+    class DECISAO decisao;
+    class SINC,ASYNC caminho;
+    class INICIO inicio;

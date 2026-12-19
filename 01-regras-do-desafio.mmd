@@ -1,0 +1,38 @@
+flowchart TD
+    subgraph OFERTAS["Ofertas"]
+        A["Oferta A"] --> AREG["Renda acima de R$ 1.000"]
+        B["Oferta B"] --> BREG["Renda acima de R$ 15.000<br/>e investimentos acima de R$ 5.000"]
+        C["Oferta C"] --> CREG["Renda acima de R$ 50.000<br/>e conta aberta há mais de 2 anos"]
+    end
+
+    subgraph BENEFICIOS["Benefícios"]
+        CASH["Cashback"] <-->|"Não combinar"| PONTOS["Pontos"]
+        SEGURO["Seguro viagem"] --> CONLY["Só na Oferta C"]
+        VIP["Sala VIP"] --> BC["Ofertas B e C"]
+    end
+
+    subgraph RESULTADO["O cliente recebe"]
+        STATUS["Status da proposta"]
+        CARTAO["Cartão criado: sim ou não"]
+        ATIVOS["Benefícios ativados"]
+    end
+
+    subgraph ABERTO["Decisão pendente"]
+        INVALIDO{"Benefício não permitido"}
+        RECUSAR["Recusar a proposta?"]
+        PARCIAL["Seguir com os benefícios válidos?"]
+        INVALIDO -.-> RECUSAR
+        INVALIDO -.-> PARCIAL
+    end
+
+    classDef oferta fill:#d9eaff,stroke:#2878a5,color:#111;
+    classDef regra fill:#eef6ff,stroke:#2878a5,color:#111;
+    classDef beneficio fill:#fff0d9,stroke:#c77700,color:#111;
+    classDef resultado fill:#ddf3df,stroke:#39834a,color:#111;
+    classDef aberto fill:#fff2b3,stroke:#aa8b00,color:#111;
+
+    class A,B,C oferta;
+    class AREG,BREG,CREG,CONLY,BC regra;
+    class CASH,PONTOS,SEGURO,VIP beneficio;
+    class STATUS,CARTAO,ATIVOS resultado;
+    class INVALIDO,RECUSAR,PARCIAL aberto;

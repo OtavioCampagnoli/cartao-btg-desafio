@@ -1,0 +1,83 @@
+flowchart TD
+    subgraph UC1["Caso 1: solicitar cartão"]
+        CLIENTE["Cliente envia dados,<br/>oferta e benefícios"]
+        SOLICITAR["Comando: SolicitarCartao"]
+        RECEBIDA(["Evento: PropostaRecebida"])
+        PROTOCOLO["Gerar protocolo<br/>e mostrar status"]
+        CLIENTE --> SOLICITAR --> RECEBIDA --> PROTOCOLO
+    end
+
+    subgraph UC2["Caso 2: avaliar e processar"]
+        AVALIAR["Comando: AvaliarElegibilidade"]
+        OFERTA{"Oferta atende às regras?"}
+        APROVADA(["Evento: ElegibilidadeAprovada"])
+        RECUSADA(["Evento: PropostaRecusada"])
+        VALIDAR["Política: validar benefícios"]
+        SELECAO{"Benefícios válidos?"}
+        ABERTA["Produto deve decidir:<br/>recusar tudo ou seguir parcialmente"]
+        VALIDADOS(["Evento: BeneficiosValidados"])
+        CRIAR["Comando: CriarContaCartao"]
+        CARTAO(["Evento: CartaoCriado"])
+        ERRO_CARTAO(["Evento: FalhaNaCriacaoDoCartao"])
+        ATIVAR["Comando: AtivarBeneficios"]
+        BENEFICIO(["Evento: BeneficioAtivado"])
+        ERRO_BENEFICIO(["Evento: FalhaNaAtivacao"])
+        CONCLUIDA(["Evento: PropostaConcluida"])
+        PENDENTE(["Evento: PropostaPendente"])
+
+        RECEBIDA --> AVALIAR --> OFERTA
+        OFERTA -- Não --> RECUSADA
+        OFERTA -- Sim --> APROVADA --> VALIDAR --> SELECAO
+        SELECAO -- Sim --> VALIDADOS
+        SELECAO -- Não --> ABERTA
+        ABERTA -. premissa: seguir com os válidos .-> VALIDADOS
+        VALIDADOS --> CRIAR
+        CRIAR --> CARTAO
+        CRIAR --> ERRO_CARTAO
+        CARTAO --> ATIVAR
+        ATIVAR --> BENEFICIO
+        ATIVAR --> ERRO_BENEFICIO
+        BENEFICIO --> CONCLUIDA
+        ERRO_CARTAO --> PENDENTE
+        ERRO_BENEFICIO --> PENDENTE
+    end
+
+    subgraph UC3["Caso 3: consultar e avisar"]
+        CONSULTAR["Comando: ConsultarProposta<br/>com protocolo"]
+        STATUS["Projeção: status, cartão<br/>e benefícios ativos"]
+        EXIBIR["Mostrar resultado"]
+        AVISAR["Política: avisar sobre mudanças"]
+        CANAL["Canal de comunicação"]
+        PROTOCOLO --> CONSULTAR --> STATUS --> EXIBIR
+        RECUSADA --> AVISAR
+        CONCLUIDA --> AVISAR
+        PENDENTE --> AVISAR
+        AVISAR --> CANAL
+    end
+
+    HISTORICO[("Histórico sem dados pessoais<br/>desnecessários")]
+    RECEBIDA -.-> HISTORICO
+    APROVADA -.-> HISTORICO
+    RECUSADA -.-> HISTORICO
+    CARTAO -.-> HISTORICO
+    ERRO_CARTAO -.-> HISTORICO
+    BENEFICIO -.-> HISTORICO
+    ERRO_BENEFICIO -.-> HISTORICO
+    CONCLUIDA -.-> HISTORICO
+    PENDENTE -.-> HISTORICO
+
+    classDef comando fill:#cfe8ff,stroke:#2878a5,color:#111;
+    classDef evento fill:#ffd7a8,stroke:#c77700,color:#111;
+    classDef politica fill:#eadcff,stroke:#8056a8,color:#111;
+    classDef consulta fill:#d8f3dc,stroke:#39834a,color:#111;
+    classDef externo fill:#ffe0e0,stroke:#b84a4a,color:#111;
+    classDef aberto fill:#fff2b3,stroke:#aa8b00,color:#111;
+    classDef historico fill:#eeeeee,stroke:#666,color:#111;
+
+    class SOLICITAR,AVALIAR,CRIAR,ATIVAR,CONSULTAR comando;
+    class RECEBIDA,APROVADA,RECUSADA,VALIDADOS,CARTAO,ERRO_CARTAO,BENEFICIO,ERRO_BENEFICIO,CONCLUIDA,PENDENTE evento;
+    class VALIDAR,AVISAR politica;
+    class STATUS consulta;
+    class CANAL externo;
+    class OFERTA,SELECAO,ABERTA aberto;
+    class HISTORICO historico;
