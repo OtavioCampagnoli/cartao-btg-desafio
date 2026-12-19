@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph OFERTAS["Elegibilidade das ofertas"]
+        A{"Oferta A"} --> AREG["Renda mensal > R$ 1.000"]
+        B{"Oferta B"} --> BREG["Renda mensal > R$ 15.000<br/>E investimentos > R$ 5.000"]
+        C{"Oferta C"} --> CREG["Renda mensal > R$ 50.000<br/>E conta corrente aberta há mais de 2 anos"]
+    end
+
+    subgraph BENEFICIOS["Elegibilidade e compatibilidade dos benefícios"]
+        CASH["Cashback"] <-->|"Não podem ser combinados"| PONTOS["Pontos"]
+        SEGURO["Seguro viagem"] --> CONLY["Somente Oferta C"]
+        VIP["Sala VIP"] --> BC["Ofertas B ou C"]
+    end
+
+    subgraph RESULTADO["Resultado esperado para o cliente"]
+        STATUS["Status da proposta"]
+        CARTAO["Conta cartão criada: sim/não"]
+        ATIVOS["Benefícios efetivamente ativados"]
+    end
+
+    subgraph PENDENCIAS["Regra não especificada — confirmar com produto"]
+        ESCOLHA{"Benefício inelegível ou combinação inválida"}
+        RECUSAR["Recusar toda a proposta?"]
+        PARCIAL["Prosseguir com benefícios válidos?"]
+        ESCOLHA -.-> RECUSAR
+        ESCOLHA -.-> PARCIAL
+    end
+
+    classDef offer fill:#d9eaff,stroke:#2878a5,color:#111;
+    classDef rule fill:#eef6ff,stroke:#2878a5,color:#111;
+    classDef benefit fill:#fff0d9,stroke:#c77700,color:#111;
+    classDef result fill:#ddf3df,stroke:#39834a,color:#111;
+    classDef open fill:#fff2b3,stroke:#aa8b00,color:#111;
+
+    class A,B,C offer;
+    class AREG,BREG,CREG,CONLY,BC rule;
+    class CASH,PONTOS,SEGURO,VIP benefit;
+    class STATUS,CARTAO,ATIVOS result;
+    class ESCOLHA,RECUSAR,PARCIAL open;

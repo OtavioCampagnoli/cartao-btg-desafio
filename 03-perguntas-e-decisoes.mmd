@@ -1,0 +1,51 @@
+flowchart TD
+    INICIO["Pontos a confirmar antes de fechar a arquitetura"]
+
+    subgraph CARGA["Volume e disponibilidade"]
+        Q1["Quantas propostas por dia?"]
+        Q2["Quantas requisições por minuto?<br/>Existem picos previsíveis?"]
+        Q3["Precisa operar 24/7?<br/>Qual disponibilidade esperada?"]
+        Q4["Qual tempo de resposta esperado<br/>para o cliente?"]
+    end
+
+    subgraph INTEGRACAO["Dependências e processamento"]
+        Q5["Elegibilidade depende de consultas<br/>online a outros sistemas?"]
+        D1{"Processamento cabe<br/>na resposta síncrona?"}
+        SINC["Resposta síncrona<br/>e fluxo simples"]
+        ASYNC["Aceitar protocolo e processar<br/>em segundo plano; atualizar status"]
+    end
+
+    subgraph FALHAS["Regras de negócio e falhas parciais"]
+        Q6["Se o cartão for criado e um benefício falhar,<br/>qual status apresentar?"]
+        Q7["Nova tentativa automática,<br/>manual ou análise operacional?"]
+        Q8["Benefício inválido recusa a proposta toda<br/>ou permite seguir parcialmente?"]
+        Q9["Como evitar duplicidade<br/>em reenvios e novas tentativas?"]
+    end
+
+    subgraph PRIVACIDADE["Dados e comunicação"]
+        Q10["Quais dados pessoais são necessários<br/>em cada etapa?"]
+        Q11["Como cliente acompanha o status:<br/>protocolo, push, e-mail ou outro canal?"]
+        Q12["Quais eventos e dados podem ser guardados<br/>no histórico sem expor dados sensíveis?"]
+    end
+
+    INICIO --> Q1
+    INICIO --> Q5
+    INICIO --> Q6
+    INICIO --> Q10
+    Q1 --> Q2 --> Q3 --> Q4 --> D1
+    Q5 --> D1
+    D1 -- Sim --> SINC
+    D1 -- Não --> ASYNC
+    Q6 --> Q7 --> Q9
+    Q8 --> Q6
+    Q10 --> Q12 --> Q11
+
+    classDef question fill:#e7f0ff,stroke:#2878a5,color:#111;
+    classDef decision fill:#fff2b3,stroke:#aa8b00,color:#111;
+    classDef path fill:#ddf3df,stroke:#39834a,color:#111;
+    classDef start fill:#eeeeee,stroke:#666,color:#111;
+
+    class Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12 question;
+    class D1 decision;
+    class SINC,ASYNC path;
+    class INICIO start;
