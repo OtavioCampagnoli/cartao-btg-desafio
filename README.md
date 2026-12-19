@@ -14,6 +14,7 @@ Os diagramas usam ideias do Event Storming:
 * `01-regras-do-desafio.mmd`: ofertas, benefícios e resultados.
 * `02-casos-de-uso-event-storming.mmd`: solicitação, avaliação, processamento e consulta.
 * `03-perguntas-e-decisoes.mmd`: volume, disponibilidade, falhas e dados pessoais.
+* `04-fluxo-completo.mmd`: fluxo de ponta a ponta com decisões principais.
 
 ## Regras
 
@@ -42,4 +43,5 @@ Os valores são estritos. Por exemplo, renda de R$ 1.000 não atende ao critéri
 mmdc -i 01-regras-do-desafio.mmd -o 01-regras-do-desafio.pdf
 mmdc -i 02-casos-de-uso-event-storming.mmd -o 02-casos-de-uso-event-storming.pdf
 mmdc -i 03-perguntas-e-decisoes.mmd -o 03-perguntas-e-decisoes.pdf
+mmdc -i 04-fluxo-completo.mmd -o 04-fluxo-completo.pdf
 ```

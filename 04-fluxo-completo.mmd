@@ -1,0 +1,117 @@
+flowchart TD
+    subgraph CLIENTE["Cliente"]
+        INICIO(["Início"])
+        ENVIA["Envia dados pessoais,<br/>oferta e benefícios"]
+        RESULTADO["Recebe status, informação do cartão<br/>e benefícios ativos"]
+        CONSULTA["Consulta pelo protocolo"]
+        INICIO --> ENVIA
+    end
+
+    subgraph ENTRADA["1. Receber proposta"]
+        SOLICITAR["Comando: SolicitarCartao"]
+        VALIDAR_DADOS{"Dados obrigatórios<br/>estão válidos?"}
+        ERRO_DADOS["Informar o que precisa ser corrigido"]
+        RECEBIDA(["Evento: PropostaRecebida"])
+        PROTOCOLO["Criar protocolo<br/>e status Em análise"]
+        PRIVACIDADE["Guardar dados com acesso controlado.<br/>Usar protocolo nos logs e eventos."]
+
+        SOLICITAR --> VALIDAR_DADOS
+        VALIDAR_DADOS -- Não --> ERRO_DADOS
+        VALIDAR_DADOS -- Sim --> RECEBIDA --> PROTOCOLO --> PRIVACIDADE
+    end
+
+    subgraph AVALIACAO["2. Avaliar proposta"]
+        AVALIAR["Comando: AvaliarElegibilidade"]
+        OFERTA{"A: renda > R$ 1.000<br/>B: renda > R$ 15.000 e investimentos > R$ 5.000<br/>C: renda > R$ 50.000 e conta aberta há mais de 2 anos<br/>A oferta escolhida atende?"}
+        RECUSADA(["Evento: PropostaRecusada"])
+        BENEFICIOS["Política: validar benefícios pedidos"]
+        SELECAO{"Cashback e Pontos não juntos.<br/>Seguro viagem só na C.<br/>Sala VIP na B ou C.<br/>Os pedidos são válidos?"}
+        PONTO_BEN["Pergunta para produto:<br/>recusar a proposta ou seguir<br/>com os benefícios válidos?"]
+        APROVADA(["Evento: ElegibilidadeAprovada"])
+        BENEFICIOS_OK(["Evento: BeneficiosValidados"])
+        INFORMAR_INVALIDOS["Guardar quais foram recusados<br/>e explicar ao cliente"]
+
+        PRIVACIDADE --> AVALIAR --> OFERTA
+        OFERTA -- Não --> RECUSADA
+        OFERTA -- Sim --> APROVADA --> BENEFICIOS --> SELECAO
+        SELECAO -- Sim --> BENEFICIOS_OK
+        SELECAO -- Não --> PONTO_BEN
+        PONTO_BEN -. premissa do rascunho: seguir com os válidos .-> INFORMAR_INVALIDOS --> BENEFICIOS_OK
+    end
+
+    subgraph CRIACAO["3. Criar conta cartão"]
+        CRIAR["Comando: CriarContaCartao"]
+        CARTAO_CRIADO(["Evento: CartaoCriado"])
+        ERRO_CRIAR(["Evento: FalhaNaCriacaoDoCartao"])
+        PONTO_RETRY["Pergunta operacional:<br/>tentar de novo automaticamente<br/>ou encaminhar para análise?"]
+
+        BENEFICIOS_OK --> CRIAR
+        CRIAR --> CARTAO_CRIADO
+        CRIAR --> ERRO_CRIAR --> PONTO_RETRY --> PENDENTE
+    end
+
+    subgraph ATIVACAO["4. Ativar benefícios"]
+        TEM_BEN{"Há benefícios válidos<br/>para ativar?"}
+        ATIVAR["Comando: AtivarBeneficios"]
+        ATIVACAO_OK(["Evento: BeneficioAtivado<br/>(para cada benefício)"])
+        ATIVACAO_ERRO(["Evento: FalhaNaAtivacao<br/>(para cada benefício)"])
+        TODOS{"Todos foram processados?"}
+        PENDENTE(["Evento: PropostaPendente"])
+        CONCLUIDA(["Evento: PropostaConcluida"])
+
+        CARTAO_CRIADO --> TEM_BEN
+        TEM_BEN -- Não --> CONCLUIDA
+        TEM_BEN -- Sim --> ATIVAR
+        ATIVAR --> ATIVACAO_OK --> TODOS
+        ATIVAR --> ATIVACAO_ERRO --> TODOS
+        TODOS -- Não --> ATIVAR
+        TODOS -- Sim, houve falha --> PENDENTE
+        TODOS -- Sim, sem falha --> CONCLUIDA
+    end
+
+    subgraph RETORNO["5. Consultar e comunicar"]
+        ESTADO["Atualizar status e histórico"]
+        NOTIFICAR["Avisar o cliente sobre o resultado"]
+        CONSULTAR["Comando: ConsultarProposta"]
+        PROJECAO["Projeção: status, cartão criado<br/>e benefícios ativos"]
+        FIM(["Fim"])
+
+        RECUSADA --> ESTADO
+        ERRO_CRIAR --> ESTADO
+        PENDENTE --> ESTADO
+        CONCLUIDA --> ESTADO
+        ESTADO --> NOTIFICAR --> RESULTADO
+        RESULTADO --> CONSULTA --> CONSULTAR --> PROJECAO --> RESULTADO
+        RESULTADO --> FIM
+    end
+
+    subgraph CONTEXTO["Pergunta de capacidade"]
+        CARGA["Qual volume por dia e por minuto?<br/>Há picos? Precisa operar 24/7?<br/>Volume e tempo de resposta ajudam<br/>a escolher fluxo síncrono ou assíncrono."]
+    end
+
+    HISTORICO[("Histórico por protocolo")]
+    RECEBIDA -. registrar .-> HISTORICO
+    APROVADA -. registrar .-> HISTORICO
+    RECUSADA -. registrar .-> HISTORICO
+    CARTAO_CRIADO -. registrar .-> HISTORICO
+    ERRO_CRIAR -. registrar .-> HISTORICO
+    ATIVACAO_OK -. registrar .-> HISTORICO
+    ATIVACAO_ERRO -. registrar .-> HISTORICO
+    PENDENTE -. registrar .-> HISTORICO
+    CONCLUIDA -. registrar .-> HISTORICO
+
+    classDef command fill:#cfe8ff,stroke:#2878a5,color:#111;
+    classDef event fill:#ffd7a8,stroke:#c77700,color:#111;
+    classDef policy fill:#eadcff,stroke:#8056a8,color:#111;
+    classDef view fill:#d8f3dc,stroke:#39834a,color:#111;
+    classDef question fill:#fff2b3,stroke:#aa8b00,color:#111;
+    classDef client fill:#ffe0e0,stroke:#b84a4a,color:#111;
+    classDef store fill:#eeeeee,stroke:#666,color:#111;
+
+    class SOLICITAR,AVALIAR,CRIAR,ATIVAR,CONSULTAR command;
+    class RECEBIDA,RECUSADA,APROVADA,BENEFICIOS_OK,CARTAO_CRIADO,ERRO_CRIAR,ATIVACAO_OK,ATIVACAO_ERRO,PENDENTE,CONCLUIDA event;
+    class BENEFICIOS,INFORMAR_INVALIDOS,ESTADO,NOTIFICAR policy;
+    class PROJECAO view;
+    class VALIDAR_DADOS,OFERTA,SELECAO,TEM_BEN,TODOS,PONTO_BEN,PONTO_RETRY,CARGA question;
+    class INICIO,ENVIA,ERRO_DADOS,RESULTADO,CONSULTA,FIM client;
+    class HISTORICO store;
